@@ -689,6 +689,10 @@ document.addEventListener('DOMContentLoaded', () => {
             .then(res => res.json())
             .then(res => {
                 const navAuthContainer = document.getElementById('nav-auth-container');
+                const recentSystemsContainer = document.getElementById('recent-systems-container');
+                const saveConfigSection = document.getElementById('save-config-section');
+                const saveConfigPromo = document.getElementById('save-config-promo');
+
                 if (res.status === 'success' && res.logged_in) {
                     isLoggedIn = true;
                     currentUsername = res.username;
@@ -707,6 +711,11 @@ document.addEventListener('DOMContentLoaded', () => {
                     document.getElementById('save-username').disabled = true;
                     document.getElementById('save-email').value = currentUserEmail;
                     document.getElementById('save-email').disabled = true;
+
+                    // Show private dashboard history and save settings, hide guest promo
+                    if (recentSystemsContainer) recentSystemsContainer.classList.remove('hidden');
+                    if (saveConfigSection) saveConfigSection.classList.remove('hidden');
+                    if (saveConfigPromo) saveConfigPromo.classList.add('hidden');
                 } else {
                     isLoggedIn = false;
                     currentUsername = "";
@@ -722,6 +731,11 @@ document.addEventListener('DOMContentLoaded', () => {
                     document.getElementById('save-username').disabled = false;
                     document.getElementById('save-email').value = "";
                     document.getElementById('save-email').disabled = false;
+
+                    // Hide dashboard history and save settings, show guest login promo
+                    if (recentSystemsContainer) recentSystemsContainer.classList.add('hidden');
+                    if (saveConfigSection) saveConfigSection.classList.add('hidden');
+                    if (saveConfigPromo) saveConfigPromo.classList.remove('hidden');
                 }
 
                 // Load appropriate configurations log feed
@@ -767,6 +781,10 @@ document.addEventListener('DOMContentLoaded', () => {
     // Auth overlays click to close
     window.addEventListener('click', (e) => {
         if (e.target === authModal) closeAuthModal();
+        if (e.target && e.target.id === 'promo-login-link') {
+            e.preventDefault();
+            openAuthModal();
+        }
     });
 
     // Event delegation for auth and logout buttons in navbar container

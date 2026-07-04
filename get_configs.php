@@ -4,12 +4,21 @@
  * Retrieves the latest saved configs to show on the dashboard feed
  */
 
+session_start();
+
 header('Content-Type: application/json');
 
 // Check if request is GET
 if ($_SERVER['REQUEST_METHOD'] !== 'GET') {
     http_response_code(405);
     echo json_encode(['status' => 'error', 'message' => 'Method not allowed. Use GET.']);
+    exit;
+}
+
+// Require active session to access any database records
+if (!isset($_SESSION['user_id'])) {
+    http_response_code(401);
+    echo json_encode(['status' => 'error', 'message' => 'Unauthorized. Please sign in to access records.']);
     exit;
 }
 

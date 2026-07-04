@@ -468,7 +468,7 @@
                         </div>
 
                         <!-- Save Config Sub-section -->
-                        <div class="save-config-section">
+                        <div class="save-config-section" id="save-config-section">
                             <h4 class="save-title">Save Sizing Configuration</h4>
                             <p class="save-desc">Register this system design into the local database telemetry logs.</p>
                             <form id="save-config-form">
@@ -484,14 +484,21 @@
                             </form>
                             <div id="save-status-msg" class="save-status-message"></div>
                         </div>
+
+                        <!-- Save Config Promo when guest -->
+                        <div class="save-config-promo" id="save-config-promo">
+                            <p class="promo-text" style="font-size: 0.85rem; line-height: 1.6; text-align: center; color: var(--text-muted);">
+                                💡 Want to save this calculation? <a href="#" class="text-accent" id="promo-login-link" style="text-decoration: underline; font-weight: 600; color: var(--color-wind);">Sign In</a> to store designs in your private database dashboard.
+                            </p>
+                        </div>
                     </div>
                 </div>
             </div>
 
             <!-- Recent Sized Microgrids Section -->
-            <div class="glass-card recent-systems-container">
-                <h3 class="panel-title">Recent Sized Microgrids Log</h3>
-                <p class="panel-desc">Calculated and saved system designs on this local database server.</p>
+            <div class="glass-card recent-systems-container hidden" id="recent-systems-container">
+                <h3 class="panel-title" id="sizing-table-title">Recent Sized Microgrids Log</h3>
+                <p class="panel-desc" id="sizing-table-desc">Calculated and saved system designs on this local database server.</p>
                 <div class="table-responsive">
                     <table class="recent-table">
                         <thead>
