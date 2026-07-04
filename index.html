@@ -1,0 +1,638 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Interactive Hybrid Energy System Simulator and Sizing Configurator. Explore solar, wind, and battery microgrids.">
+    <title>HYBRID.GRID - Microgrid Simulator & Sizing Configurator</title>
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Outfit:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <!-- Main Style -->
+    <link rel="stylesheet" href="style.css">
+    <!-- Chart.js CDN -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+</head>
+<body>
+    <!-- Ambient Background Glows -->
+    <div class="glow-bg glow-1"></div>
+    <div class="glow-bg glow-2"></div>
+    <div class="glow-bg glow-3"></div>
+
+    <!-- Navigation -->
+    <header class="navbar">
+        <div class="nav-container">
+            <a href="#" class="logo">
+                <span class="logo-icon">⚡</span>
+                <span class="logo-text">HYBRID<span class="text-accent">.GRID</span></span>
+            </a>
+            <nav class="nav-menu">
+                <a href="#hero" class="nav-link active">Home</a>
+                <a href="#simulator" class="nav-link">Simulator</a>
+                <a href="#configurator" class="nav-link">Configurator</a>
+                <a href="#tech" class="nav-link">Technology</a>
+            </nav>
+            <div class="nav-actions" id="nav-auth-container">
+                <button class="btn btn-sm btn-outline" id="btn-auth-trigger">Sign In</button>
+            </div>
+        </div>
+    </header>
+
+    <main class="content-wrapper">
+        <!-- Protocol Warning Banner -->
+        <div class="warning-banner hidden" id="protocol-warning">
+            ⚠️ Database & Authentication features are disabled because the site is loaded directly via the <code>file://</code> protocol. Please start <strong>Apache & MySQL</strong> in your XAMPP Control Panel and load the site via <a href="http://localhost/hybrid-energy-project/index.html" class="text-accent">http://localhost/hybrid-energy-project/index.html</a>.
+        </div>
+
+        <!-- Hero Section -->
+        <section id="hero" class="hero-section">
+            <div class="hero-content">
+                <div class="badge">Intelligence in Renewables</div>
+                <h1 class="hero-title">The Next Generation of <span class="text-gradient">Hybrid Microgrids</span></h1>
+                <p class="hero-subtitle">Simulate, size, and optimize combined solar, wind, and battery storage power systems. Reduce grid reliance and model clean energy dynamics in real-time.</p>
+                <div class="hero-buttons">
+                    <a href="#simulator" class="btn btn-primary">Start Live Simulator</a>
+                    <a href="#configurator" class="btn btn-secondary">Size Your System</a>
+                </div>
+            </div>
+            <div class="hero-stats">
+                <div class="stat-card">
+                    <span class="stat-icon">☀️</span>
+                    <span class="stat-value">Solar PV</span>
+                    <span class="stat-desc">Peak efficiency balancing</span>
+                </div>
+                <div class="stat-card">
+                    <span class="stat-icon">💨</span>
+                    <span class="stat-value">Wind Power</span>
+                    <span class="stat-desc">24/7 kinetic generation</span>
+                </div>
+                <div class="stat-card">
+                    <span class="stat-icon">🔋</span>
+                    <span class="stat-value">BESS</span>
+                    <span class="stat-desc">Battery Energy Storage</span>
+                </div>
+            </div>
+        </section>
+
+        <!-- Simulator Section -->
+        <section id="simulator" class="section simulator-section">
+            <div class="section-header">
+                <div class="badge">Real-Time Simulation</div>
+                <h2 class="section-title">Interactive Energy Flow Simulator</h2>
+                <p class="section-subtitle">Adjust environmental parameters and household load to observe how the smart controller balances solar, wind, battery storage, and utility grid connectivity.</p>
+            </div>
+
+            <div class="grid grid-3col">
+                <!-- Controls Card -->
+                <div class="glass-card panel-controls">
+                    <h3 class="panel-title">Environmental Controls</h3>
+                    <p class="panel-desc">Modify inputs to test microgrid routing under different load profiles and weather states.</p>
+                    
+                    <div class="control-group">
+                        <div class="control-header">
+                            <span class="control-label"><span class="control-icon">☀️</span> Solar Irradiance</span>
+                            <span class="control-value" id="val-solar">75%</span>
+                        </div>
+                        <input type="range" id="input-solar" class="slider slider-solar" min="0" max="100" value="75">
+                        <span class="slider-hint">Simulates daylight strength (0% Night - 100% Midday Sun)</span>
+                    </div>
+
+                    <div class="control-group">
+                        <div class="control-header">
+                            <span class="control-label"><span class="control-icon">💨</span> Wind Speed</span>
+                            <span class="control-value" id="val-wind">12 m/s</span>
+                        </div>
+                        <input type="range" id="input-wind" class="slider slider-wind" min="0" max="25" value="12" step="0.5">
+                        <span class="slider-hint">Cut-in: 3 m/s | Rated: 12 m/s | Cut-out: 25 m/s</span>
+                    </div>
+
+                    <div class="control-group">
+                        <div class="control-header">
+                            <span class="control-label"><span class="control-icon">🏠</span> Household Load</span>
+                            <span class="control-value" id="val-load">3.5 kW</span>
+                        </div>
+                        <input type="range" id="input-load" class="slider slider-load" min="0.5" max="10.0" value="3.5" step="0.1">
+                        <span class="slider-hint">Domestic appliances power draw demand</span>
+                    </div>
+
+                    <div class="control-group">
+                        <div class="control-header">
+                            <span class="control-label"><span class="control-icon">⚡</span> Battery Initial Charge</span>
+                            <span class="control-value" id="val-bat-start">50%</span>
+                        </div>
+                        <input type="range" id="input-bat-start" class="slider slider-battery" min="0" max="100" value="50">
+                        <span class="slider-hint">Manually override battery state-of-charge</span>
+                    </div>
+
+                    <!-- Live Weather API Sync Widget -->
+                    <div class="control-group weather-sync-group">
+                        <div class="control-header">
+                            <span class="control-label"><span class="control-icon">🌍</span> Live Weather Sync</span>
+                        </div>
+                        <div class="weather-input-row">
+                            <input type="text" id="input-weather-city" class="form-input" placeholder="Enter City Name..." style="padding: 10px 14px; font-size: 0.85rem;">
+                            <button id="btn-weather-sync" class="btn btn-primary btn-sm" style="padding: 10px 16px;">Sync</button>
+                        </div>
+                        <div id="weather-sync-status" class="weather-sync-status-msg hidden"></div>
+                    </div>
+
+                    <div class="control-actions">
+                        <button id="btn-reset-sim" class="btn btn-outline btn-full">Reset Sim Data</button>
+                    </div>
+                </div>
+
+                <!-- SVG Animation Flow Card -->
+                <div class="glass-card panel-flow grid-span-2">
+                    <h3 class="panel-title">System Schematic & Flow Diagram</h3>
+                    <p class="panel-desc">Pulsing particle animations show active power direction and magnitude.</p>
+
+                    <div class="flow-canvas-wrapper">
+                        <!-- Responsive SVG Schematic -->
+                        <svg class="flow-svg" viewBox="0 0 800 450" xmlns="http://www.w3.org/2000/svg">
+                            <!-- Definitions for markers, glow effects, gradients -->
+                            <defs>
+                                <!-- Glow filters -->
+                                <filter id="glow-solar" x="-20%" y="-20%" width="140%" height="140%">
+                                    <feGaussianBlur stdDeviation="6" result="blur" />
+                                    <feComposite in="SourceGraphic" in2="blur" operator="over" />
+                                </filter>
+                                <filter id="glow-wind" x="-20%" y="-20%" width="140%" height="140%">
+                                    <feGaussianBlur stdDeviation="6" result="blur" />
+                                    <feComposite in="SourceGraphic" in2="blur" operator="over" />
+                                </filter>
+                                <filter id="glow-battery" x="-20%" y="-20%" width="140%" height="140%">
+                                    <feGaussianBlur stdDeviation="6" result="blur" />
+                                    <feComposite in="SourceGraphic" in2="blur" operator="over" />
+                                </filter>
+                                <filter id="glow-grid" x="-20%" y="-20%" width="140%" height="140%">
+                                    <feGaussianBlur stdDeviation="6" result="blur" />
+                                    <feComposite in="SourceGraphic" in2="blur" operator="over" />
+                                </filter>
+                                <filter id="glow-house" x="-20%" y="-20%" width="140%" height="140%">
+                                    <feGaussianBlur stdDeviation="6" result="blur" />
+                                    <feComposite in="SourceGraphic" in2="blur" operator="over" />
+                                </filter>
+                                <filter id="glow-center" x="-20%" y="-20%" width="140%" height="140%">
+                                    <feGaussianBlur stdDeviation="8" result="blur" />
+                                    <feComposite in="SourceGraphic" in2="blur" operator="over" />
+                                </filter>
+
+                                <!-- Gradients -->
+                                <linearGradient id="grad-solar" x1="0%" y1="0%" x2="100%" y2="100%">
+                                    <stop offset="0%" stop-color="#fbbf24" />
+                                    <stop offset="100%" stop-color="#f59e0b" />
+                                </linearGradient>
+                                <linearGradient id="grad-wind" x1="0%" y1="0%" x2="100%" y2="100%">
+                                    <stop offset="0%" stop-color="#22d3ee" />
+                                    <stop offset="100%" stop-color="#06b6d4" />
+                                </linearGradient>
+                                <linearGradient id="grad-battery" x1="0%" y1="0%" x2="100%" y2="100%">
+                                    <stop offset="0%" stop-color="#34d399" />
+                                    <stop offset="100%" stop-color="#10b981" />
+                                </linearGradient>
+                                <linearGradient id="grad-house" x1="0%" y1="0%" x2="100%" y2="100%">
+                                    <stop offset="0%" stop-color="#f472b6" />
+                                    <stop offset="100%" stop-color="#ec4899" />
+                                </linearGradient>
+                                <linearGradient id="grad-grid" x1="0%" y1="0%" x2="100%" y2="100%">
+                                    <stop offset="0%" stop-color="#a78bfa" />
+                                    <stop offset="100%" stop-color="#8b5cf6" />
+                                </linearGradient>
+                            </defs>
+
+                            <!-- Energy flow paths -->
+                            <!-- Solar to Controller -->
+                            <path id="path-solar-controller" d="M 170 120 Q 320 120 400 200" fill="none" stroke="rgba(255,255,255,0.08)" stroke-width="6" stroke-linecap="round"/>
+                            <path id="flow-solar-controller" d="M 170 120 Q 320 120 400 200" fill="none" stroke="#f59e0b" stroke-width="4" stroke-linecap="round" stroke-dasharray="8 40" stroke-dashoffset="0"/>
+
+                            <!-- Wind to Controller -->
+                            <path id="path-wind-controller" d="M 170 330 Q 320 330 400 250" fill="none" stroke="rgba(255,255,255,0.08)" stroke-width="6" stroke-linecap="round"/>
+                            <path id="flow-wind-controller" d="M 170 330 Q 320 330 400 250" fill="none" stroke="#06b6d4" stroke-width="4" stroke-linecap="round" stroke-dasharray="8 40" stroke-dashoffset="0"/>
+
+                            <!-- Controller to Battery (Bi-directional) -->
+                            <path id="path-controller-battery" d="M 400 225 L 170 225" fill="none" stroke="rgba(255,255,255,0.08)" stroke-width="6" stroke-linecap="round"/>
+                            <path id="flow-controller-battery" d="M 400 225 L 170 225" fill="none" stroke="#10b981" stroke-width="4" stroke-linecap="round" stroke-dasharray="8 40" stroke-dashoffset="0"/>
+
+                            <!-- Controller to House -->
+                            <path id="path-controller-house" d="M 400 225 L 630 225" fill="none" stroke="rgba(255,255,255,0.08)" stroke-width="6" stroke-linecap="round"/>
+                            <path id="flow-controller-house" d="M 400 225 L 630 225" fill="none" stroke="#ec4899" stroke-width="4" stroke-linecap="round" stroke-dasharray="8 40" stroke-dashoffset="0"/>
+
+                            <!-- Grid to Controller (Bi-directional) -->
+                            <path id="path-controller-grid" d="M 400 250 Q 480 330 630 330" fill="none" stroke="rgba(255,255,255,0.08)" stroke-width="6" stroke-linecap="round"/>
+                            <path id="flow-controller-grid" d="M 400 250 Q 480 330 630 330" fill="none" stroke="#8b5cf6" stroke-width="4" stroke-linecap="round" stroke-dasharray="8 40" stroke-dashoffset="0"/>
+
+                            <!-- Nodes & Illustrations -->
+
+                            <!-- Solar PV Node (Top Left) -->
+                            <g transform="translate(100, 70)" id="node-solar">
+                                <rect x="0" y="0" width="100" height="80" rx="12" fill="url(#grad-solar)" opacity="0.15" stroke="#f59e0b" stroke-width="2" />
+                                <circle cx="50" cy="30" r="16" fill="url(#grad-solar)" filter="url(#glow-solar)" class="pulse-glow" />
+                                <text x="50" y="65" text-anchor="middle" font-family="'Outfit', sans-serif" font-weight="600" font-size="12" fill="#fff">SOLAR PV</text>
+                            </g>
+
+                            <!-- Wind Turbine Node (Bottom Left) -->
+                            <g transform="translate(100, 290)" id="node-wind">
+                                <rect x="0" y="0" width="100" height="80" rx="12" fill="url(#grad-wind)" opacity="0.15" stroke="#06b6d4" stroke-width="2" />
+                                <!-- Turbine Stand -->
+                                <line x1="50" y1="50" x2="50" y2="25" stroke="#06b6d4" stroke-width="3" stroke-linecap="round" />
+                                <!-- Blades Group (will be rotated via JS/CSS) -->
+                                <g transform="translate(50, 25)" class="turbine-blades" id="wind-blades">
+                                    <circle cx="0" cy="0" r="4" fill="#fff" />
+                                    <line x1="0" y1="0" x2="0" y2="-18" stroke="#fff" stroke-width="2.5" stroke-linecap="round" />
+                                    <line x1="0" y1="0" x2="15" y2="10" stroke="#fff" stroke-width="2.5" stroke-linecap="round" />
+                                    <line x1="0" y1="0" x2="-15" y2="10" stroke="#fff" stroke-width="2.5" stroke-linecap="round" />
+                                </g>
+                                <text x="50" y="68" text-anchor="middle" font-family="'Outfit', sans-serif" font-weight="600" font-size="12" fill="#fff">WIND POWER</text>
+                            </g>
+
+                            <!-- Battery BESS Node (Middle Left) -->
+                            <g transform="translate(100, 180)" id="node-battery">
+                                <rect x="0" y="0" width="100" height="80" rx="12" fill="url(#grad-battery)" opacity="0.15" stroke="#10b981" stroke-width="2" />
+                                <!-- Battery Outer Frame -->
+                                <rect x="35" y="20" width="30" height="18" rx="3" fill="none" stroke="#10b981" stroke-width="2" />
+                                <rect x="65" y="25" width="3" height="8" rx="1" fill="#10b981" />
+                                <!-- Battery Charge Bar -->
+                                <rect id="svg-bat-level" x="38" y="23" width="15" height="12" fill="#10b981" />
+                                <text x="50" y="58" text-anchor="middle" font-family="'Outfit', sans-serif" font-weight="600" font-size="12" fill="#fff">BATTERY</text>
+                                <text id="svg-bat-percentage" x="50" y="70" text-anchor="middle" font-family="'Outfit', sans-serif" font-size="9" fill="#10b981">50%</text>
+                            </g>
+
+                            <!-- Smart Controller Center Node -->
+                            <g transform="translate(370, 195)" id="node-controller">
+                                <circle cx="30" cy="30" r="28" fill="#1e293b" stroke="#ffffff" stroke-opacity="0.3" stroke-width="2" />
+                                <circle cx="30" cy="30" r="22" fill="#0f172a" stroke="#fff" stroke-width="1.5" id="controller-core" filter="url(#glow-center)" />
+                                <!-- Processor pattern inside controller -->
+                                <path d="M 24 30 L 36 30 M 30 24 L 30 36" stroke="#fff" stroke-width="2" stroke-linecap="round" />
+                                <text x="30" y="10" text-anchor="middle" font-family="'Outfit', sans-serif" font-weight="600" font-size="10" fill="#a1a1aa">EMS CONTROLLER</text>
+                            </g>
+
+                            <!-- House Consumer Node (Middle Right) -->
+                            <g transform="translate(600, 180)" id="node-house">
+                                <rect x="0" y="0" width="100" height="80" rx="12" fill="url(#grad-house)" opacity="0.15" stroke="#ec4899" stroke-width="2" />
+                                <!-- House Outline SVG -->
+                                <path d="M 50 18 L 30 34 L 35 34 L 35 48 L 65 48 L 65 34 L 70 34 Z" fill="none" stroke="#ec4899" stroke-width="2" stroke-linejoin="round" />
+                                <rect x="46" y="38" width="8" height="10" fill="none" stroke="#ec4899" stroke-width="1.5" />
+                                <text x="50" y="65" text-anchor="middle" font-family="'Outfit', sans-serif" font-weight="600" font-size="12" fill="#fff">HOME LOAD</text>
+                            </g>
+
+                            <!-- Utility Grid Node (Bottom Right) -->
+                            <g transform="translate(600, 290)" id="node-grid">
+                                <rect x="0" y="0" width="100" height="80" rx="12" fill="url(#grad-grid)" opacity="0.15" stroke="#8b5cf6" stroke-width="2" />
+                                <!-- Transmission Tower Drawing -->
+                                <path d="M 40 48 L 50 18 L 60 48 M 35 25 L 65 25 M 30 38 L 70 38 M 50 18 L 50 48" fill="none" stroke="#8b5cf6" stroke-width="2" stroke-linecap="round"/>
+                                <text x="50" y="68" text-anchor="middle" font-family="'Outfit', sans-serif" font-weight="600" font-size="12" fill="#fff">UTILITY GRID</text>
+                            </g>
+                        </svg>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Dashboard Telemetry Cards -->
+            <div class="grid grid-4col telemetry-container">
+                <div class="glass-card tele-card card-solar">
+                    <span class="tele-icon">☀️</span>
+                    <div class="tele-info">
+                        <span class="tele-title">Solar Gen</span>
+                        <h4 class="tele-val" id="tele-solar">3.75 kW</h4>
+                        <div class="tele-status status-active">Generating</div>
+                    </div>
+                </div>
+                <div class="glass-card tele-card card-wind">
+                    <span class="tele-icon">💨</span>
+                    <div class="tele-info">
+                        <span class="tele-title">Wind Gen</span>
+                        <h4 class="tele-val" id="tele-wind">2.40 kW</h4>
+                        <div class="tele-status status-active" id="status-wind">Generating</div>
+                    </div>
+                </div>
+                <div class="glass-card tele-card card-battery">
+                    <span class="tele-icon">🔋</span>
+                    <div class="tele-info">
+                        <span class="tele-title">Battery SOC</span>
+                        <h4 class="tele-val" id="tele-bat">50.0%</h4>
+                        <div class="tele-status status-active" id="status-bat">Idle</div>
+                    </div>
+                </div>
+                <div class="glass-card tele-card card-grid">
+                    <span class="tele-icon">⚡</span>
+                    <div class="tele-info">
+                        <span class="tele-title">Grid Balance</span>
+                        <h4 class="tele-val" id="tele-grid">0.00 kW</h4>
+                        <div class="tele-status status-neutral" id="status-grid">Balanced</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Simulation Charts -->
+            <div class="glass-card simulation-chart-container">
+                <h3 class="panel-title">System Power Balance Trend</h3>
+                <p class="panel-desc">Real-time telemetry showing generation vs load, showing battery storage charging status.</p>
+                <div class="chart-wrapper">
+                    <canvas id="simChart"></canvas>
+                </div>
+            </div>
+        </section>
+
+        <!-- Sizing Configurator Section -->
+        <section id="configurator" class="section configurator-section">
+            <div class="section-header">
+                <div class="badge">Microgrid Designer</div>
+                <h2 class="section-title">System Sizing Configurator</h2>
+                <p class="section-subtitle">Size your solar panel array, wind turbine, and battery capacity based on electricity demand, environmental location profiles, and net carbon reduction goals.</p>
+            </div>
+
+            <div class="grid grid-2col">
+                <!-- Configurator Form -->
+                <div class="glass-card configurator-form-card">
+                    <h3 class="panel-title">Enter Target Profile</h3>
+                    <p class="panel-desc">Adjust parameters to get estimated equipment configurations and financial ROI forecasts.</p>
+                    
+                    <form id="sizing-form">
+                        <div class="form-group">
+                            <label class="form-label" for="monthly-bill">Average Monthly Electricity Bill ($)</label>
+                            <input type="number" id="monthly-bill" class="form-input" min="20" max="2000" value="180" required>
+                            <span class="form-hint">Helps determine base load. Standard cost base: $0.16 per kWh.</span>
+                        </div>
+
+                        <div class="form-group">
+                            <label class="form-label" for="env-profile">Environmental Location Profile</label>
+                            <select id="env-profile" class="form-select">
+                                <option value="sunny">Sunny Suburbs (High Solar, Low Wind)</option>
+                                <option value="windy">Coastal Ridge (High Wind, Moderate Solar)</option>
+                                <option value="temperate" selected>Temperate Valley (Balanced Solar & Wind)</option>
+                                <option value="cloudy">Mountain Forest (Low Solar, Moderate Wind)</option>
+                            </select>
+                            <span class="form-hint">Calculates potential generation capacity factor adjustments.</span>
+                        </div>
+
+                        <div class="form-group">
+                            <label class="form-label">Desired Green Energy Autonomy</label>
+                            <div class="radio-cards">
+                                <label class="radio-card">
+                                    <input type="radio" name="autonomy" value="50" checked>
+                                    <span class="radio-card-body">
+                                        <span class="radio-title">50% Autonomy</span>
+                                        <span class="radio-desc">Backup & Peak Shaving</span>
+                                    </span>
+                                </label>
+                                <label class="radio-card">
+                                    <input type="radio" name="autonomy" value="85">
+                                    <span class="radio-card-body">
+                                        <span class="radio-title">85% Autonomy</span>
+                                        <span class="radio-desc">High Independence</span>
+                                    </span>
+                                </label>
+                                <label class="radio-card">
+                                    <input type="radio" name="autonomy" value="100">
+                                    <span class="radio-card-body">
+                                        <span class="radio-title">100% Off-Grid</span>
+                                        <span class="radio-desc">Complete Microgrid</span>
+                                    </span>
+                                </label>
+                            </div>
+                        </div>
+
+                        <button type="submit" class="btn btn-primary btn-full">Calculate Recommended Architecture</button>
+                    </form>
+                </div>
+
+                <!-- Configurator Results -->
+                <div class="glass-card configurator-results-card" id="configurator-results">
+                    <!-- Overlay placeholder before calculation -->
+                    <div class="results-placeholder" id="results-placeholder">
+                        <span class="placeholder-icon">📐</span>
+                        <h4 class="placeholder-title">Awaiting Sizing Inputs</h4>
+                        <p class="placeholder-desc">Click "Calculate Recommended Architecture" to run sizing equations and render specifications.</p>
+                    </div>
+
+                    <!-- Main Results Display -->
+                    <div class="results-content hidden" id="results-content">
+                        <h3 class="panel-title">Recommended Microgrid Architecture</h3>
+                        <p class="panel-desc">Calculated component dimensions sized to match autonomy and regional profiles.</p>
+
+                        <!-- Sizing specifications -->
+                        <div class="specs-grid">
+                            <div class="spec-item spec-solar">
+                                <span class="spec-icon">☀️</span>
+                                <div class="spec-info">
+                                    <span class="spec-name">Solar Array</span>
+                                    <h4 class="spec-value" id="res-solar-size">6.2 kWp</h4>
+                                    <span class="spec-sub" id="res-solar-panels">15x 400W Panels</span>
+                                </div>
+                            </div>
+                            <div class="spec-item spec-wind">
+                                <span class="spec-icon">💨</span>
+                                <div class="spec-info">
+                                    <span class="spec-name">Wind Turbine</span>
+                                    <h4 class="spec-value" id="res-wind-size">2.0 kW</h4>
+                                    <span class="spec-sub" id="res-wind-turbines">1x Horizontal Axis</span>
+                                </div>
+                            </div>
+                            <div class="spec-item spec-battery">
+                                <span class="spec-icon">🔋</span>
+                                <div class="spec-info">
+                                    <span class="spec-name">BESS Storage</span>
+                                    <h4 class="spec-value" id="res-bat-size">15.0 kWh</h4>
+                                    <span class="spec-sub" id="res-bat-type">LiFePO4 Pack</span>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Financial/Eco Metrics -->
+                        <div class="metrics-grid">
+                            <div class="metric-item">
+                                <span class="metric-title">Est. Capital Investment</span>
+                                <h4 class="metric-value" id="res-total-cost">$18,450</h4>
+                                <span class="metric-desc" id="res-net-sub">After 30% Tax Rebate</span>
+                            </div>
+                            <div class="metric-item">
+                                <span class="metric-title">Annual Savings</span>
+                                <h4 class="metric-value text-accent-green" id="res-annual-savings">$1,920</h4>
+                                <span class="metric-desc">Displaced Grid Energy</span>
+                            </div>
+                            <div class="metric-item">
+                                <span class="metric-title">Estimated Payback</span>
+                                <h4 class="metric-value" id="res-payback">8.4 Years</h4>
+                                <div class="progress-bar-bg"><div class="progress-bar-fill" id="res-roi-progress" style="width: 12%"></div></div>
+                            </div>
+                            <div class="metric-item">
+                                <span class="metric-title">Offset CO₂ / Year</span>
+                                <h4 class="metric-value" id="res-co2-offset">5.2 Tons</h4>
+                                <span class="metric-desc" id="res-trees-offset">Equivalent to ~240 trees</span>
+                            </div>
+                        </div>
+
+                        <div class="results-actions">
+                            <button id="btn-apply-sim" class="btn btn-outline btn-full">Apply Sizing to Simulator</button>
+                        </div>
+
+                        <!-- Save Config Sub-section -->
+                        <div class="save-config-section">
+                            <h4 class="save-title">Save Sizing Configuration</h4>
+                            <p class="save-desc">Register this system design into the local database telemetry logs.</p>
+                            <form id="save-config-form">
+                                <div class="form-row-2col">
+                                    <div class="form-group mb-xs">
+                                        <input type="text" id="save-username" class="form-input" placeholder="Designer Name" required>
+                                    </div>
+                                    <div class="form-group mb-xs">
+                                        <input type="email" id="save-email" class="form-input" placeholder="Email Address" required>
+                                    </div>
+                                </div>
+                                <button type="submit" class="btn btn-primary btn-sm btn-full" id="btn-save-db">Save Config to Database</button>
+                            </form>
+                            <div id="save-status-msg" class="save-status-message"></div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Recent Sized Microgrids Section -->
+            <div class="glass-card recent-systems-container">
+                <h3 class="panel-title">Recent Sized Microgrids Log</h3>
+                <p class="panel-desc">Calculated and saved system designs on this local database server.</p>
+                <div class="table-responsive">
+                    <table class="recent-table">
+                        <thead>
+                            <tr>
+                                <th id="th-designer">Designer</th>
+                                <th>Location Profile</th>
+                                <th>Autonomy</th>
+                                <th>Solar Array</th>
+                                <th>Wind Turbine</th>
+                                <th>Battery Bank</th>
+                                <th>Net Cost</th>
+                                <th>Payback</th>
+                                <th id="th-date">Date Sized</th>
+                                <th id="th-actions" class="hidden">Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody id="recent-configs-list">
+                            <tr>
+                                <td colspan="9" class="table-placeholder-msg">Awaiting connection to local database. Please run <a href="setup_db.php" target="_blank" class="text-accent">setup_db.php</a> to configure database.</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </section>
+
+        <!-- Technology Section -->
+        <section id="tech" class="section tech-section">
+            <div class="section-header">
+                <div class="badge">Knowledge Hub</div>
+                <h2 class="section-title">Microgrid Engineering Fundamentals</h2>
+                <p class="section-subtitle">How does a hybrid energy storage system operate behind the scenes? Explore the primary integration vectors.</p>
+            </div>
+
+            <div class="accordion">
+                <div class="accordion-item active">
+                    <button class="accordion-trigger">
+                        <span>1. Hybrid Microgrid Controllers & EMS Control Loop</span>
+                        <span class="accordion-arrow">▼</span>
+                    </button>
+                    <div class="accordion-content">
+                        <p>At the center of any hybrid microgrid sits the Energy Management System (EMS). It runs a real-time controller feedback loop measuring total generation, immediate house load, and battery State of Charge (SOC) to orchestrate flow:</p>
+                        <ol>
+                            <li><strong>Priority 1 (Consumption Matching):</strong> Direct renewable power (solar + wind) routing straight to household loads.</li>
+                            <li><strong>Priority 2 (Storage Top-off):</strong> Excess generation is redirected to recharge the battery banks.</li>
+                            <li><strong>Priority 3 (Grid Export):</strong> When batteries are 100% full and generation exceeds domestic load, excess energy is exported back to the utility grid (Net Metering).</li>
+                            <li><strong>Priority 4 (Fallback Supply):</strong> If demand exceeds immediate solar/wind generation, batteries discharge to cover the deficit. If batteries reach minimum depth-of-discharge (e.g., 20%), the utility grid seamlessly bridges the gap.</li>
+                        </ol>
+                    </div>
+                </div>
+
+                <div class="accordion-item">
+                    <button class="accordion-trigger">
+                        <span>2. Battery Energy Storage System (BESS) Lifecycle Optimization</span>
+                        <span class="accordion-arrow">▼</span>
+                    </button>
+                    <div class="accordion-content">
+                        <p>A BESS does not simply charge and discharge; modern systems utilize Lithium Iron Phosphate (LiFePO4) chemistries controlled by advanced Battery Management Systems (BMS) that regulate cell voltages, temperatures, and state of health:</p>
+                        <ul>
+                            <li><strong>C-Rate Regulation:</strong> Restricting charge/discharge rates to prolong calendar life (typically targeting &lt; 0.5C).</li>
+                            <li><strong>Depth of Discharge (DoD) Protection:</strong> Keeping SOC between 10% and 90% parameters can double the system's operational lifespan from 3,000 cycles to over 6,000 cycles.</li>
+                            <li><strong>Peak Shaving:</strong> Discharging batteries during local grid peak tariff hours to avoid demand charges.</li>
+                        </ul>
+                    </div>
+                </div>
+
+                <div class="accordion-item">
+                    <button class="accordion-trigger">
+                        <span>3. Smart Grid Stabilization and Kinetic Buffering</span>
+                        <span class="accordion-arrow">▼</span>
+                    </button>
+                    <div class="accordion-content">
+                        <p>Combining solar (photovoltaic cells) and wind (induction turbines) mitigates the intermittency risks of solo sources. When meteorological conditions shift (e.g., passing clouds or dropping wind velocities):</p>
+                        <ul>
+                            <li><strong>Complementary Generation:</strong> Wind power typically peaks during evening and night hours, complementing solar's daytime generation profile.</li>
+                            <li><strong>Active Frequency Support:</strong> Smart grid hybrid systems can inject momentary active power back to the grid to support system grid frequency when load surges occur.</li>
+                            <li><strong>Islanding Mode:</strong> Safe separation from the utility grid during outages, maintaining continuous supply locally using the hybrid inverter's built-in reference grid voltage.</li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <footer class="footer">
+        <div class="footer-container">
+            <div class="footer-brand">
+                <a href="#" class="logo">⚡ HYBRID<span class="text-accent">.GRID</span></a>
+                <p class="footer-desc">An interactive simulation tool for microgrid sizing and telemetry modeling.</p>
+            </div>
+            <div class="footer-copy">
+                &copy; 2026 HYBRID.GRID. All engineering sizing equations are optimized for educational demonstrations.
+            </div>
+        </div>
+    </footer>
+
+    <!-- Authentication Modal Overlay -->
+    <div class="modal-overlay hidden" id="auth-modal">
+        <div class="glass-card modal-container">
+            <button class="modal-close-btn" id="btn-modal-close">&times;</button>
+            
+            <div class="modal-tabs">
+                <button class="modal-tab-btn active" id="tab-login-btn">Sign In</button>
+                <button class="modal-tab-btn" id="tab-register-btn">Register</button>
+            </div>
+            
+            <!-- Login Form -->
+            <form id="login-form" class="modal-form">
+                <div class="form-group">
+                    <label class="form-label" for="login-username">Username or Email</label>
+                    <input type="text" id="login-username" class="form-input" required placeholder="Username or email">
+                </div>
+                <div class="form-group">
+                    <label class="form-label" for="login-password">Password</label>
+                    <input type="password" id="login-password" class="form-input" required placeholder="••••••••">
+                </div>
+                <button type="submit" class="btn btn-primary btn-full">Authenticate Account</button>
+            </form>
+
+            <!-- Registration Form -->
+            <form id="register-form" class="modal-form hidden">
+                <div class="form-group">
+                    <label class="form-label" for="reg-username">Username</label>
+                    <input type="text" id="reg-username" class="form-input" required placeholder="Choose a username">
+                </div>
+                <div class="form-group">
+                    <label class="form-label" for="reg-email">Email Address</label>
+                    <input type="email" id="reg-email" class="form-input" required placeholder="name@domain.com">
+                </div>
+                <div class="form-group">
+                    <label class="form-label" for="reg-password">Password</label>
+                    <input type="password" id="reg-password" class="form-input" required placeholder="Minimum 6 characters">
+                </div>
+                <button type="submit" class="btn btn-primary btn-full">Create Account</button>
+            </form>
+            
+            <div id="auth-status-msg" class="save-status-message"></div>
+        </div>
+    </div>
+
+    <!-- App Logic -->
+    <script src="app.js"></script>
+</body>
+</html>

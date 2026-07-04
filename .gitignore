@@ -1,0 +1,20 @@
+# IDE and Editor files
+.vscode/
+.idea/
+*.suo
+*.ntvs*
+*.njsproj
+*.sln
+*.swp
+
+# OS generated files
+Thumbs.db
+ehthumbs.db
+Desktop.ini
+.DS_Store
+
+# Temporary PHP/database logs
+*.log
+scratch/
+db_test.php
+create_admin.php
